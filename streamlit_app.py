@@ -44,7 +44,6 @@ if text := st.chat_input("Type your question", max_chars=500):
         try:
             reply = answer(msgs)
         except Exception as e:
-            print(e)
-            reply = "Sorry, I'm busy right now. Please WhatsApp us on 03475838210."
-        st.write(reply)
-    msgs.append({"role": "assistant", "content": reply})
+           res = getattr(e, "response", None)
+detail = f"{res.status_code}: {res.text[:300]}" if res is not None else type(e).__name__
+st.error(detail)
