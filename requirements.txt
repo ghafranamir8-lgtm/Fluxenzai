@@ -5,3 +5,4 @@ chromadb
 python-dotenv
 gunicorn
 streamlit
+tokenizers<1.0
