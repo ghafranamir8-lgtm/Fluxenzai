@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fluxenz Assistant</title>
+<link rel="icon" type="image/png" href="/static/logo.png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{font-family:Verdana,sans-serif;background:#000;color:#fff}
+nav{display:flex;justify-content:space-between;align-items:center;padding:12px 6%}nav img{height:60px}
+nav a{color:#fff;text-decoration:none;font-size:13px;letter-spacing:1px;margin-left:24px}
+header{min-height:420px;background:url(/static/hero.jpg) right/cover;display:flex;flex-direction:column;justify-content:center;padding:0 6%}
+h1{font:400 clamp(30px,5vw,58px)/1.15 Inter,Arial,sans-serif;margin:14px 0}h1 b{font-weight:900}
+.btn,button{background:#000;color:#fff;border:1px solid #555;border-radius:8px;padding:14px 26px;cursor:pointer;text-decoration:none;width:max-content;font:14px Verdana}
+.btn:hover,button:hover{background:#222;border-color:#fff}
+section{background:#000;color:#fff;padding:40px 6%;border-top:1px solid #222}#log{height:380px;overflow:auto;background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:16px;margin:16px 0;display:flex;flex-direction:column;gap:10px}
+.m{padding:10px 14px;border-radius:14px;max-width:80%;white-space:pre-wrap;overflow-wrap:anywhere;background:#1a1a1a;font-size:14px}.u{background:#2e2e2e;align-self:flex-end}
+.row{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:0;padding:14px;background:#111;color:#fff;border:1px solid #444;border-radius:30px}.row button{border-radius:30px}
+@media(max-width:600px){nav a{display:none}header{background-position:75% center}}
+</style>
+<nav><img src="/static/logo.png" alt="Fluxenz"><div><a href="https://fluxenz.wuaze.com">HOME</a><a href="https://fluxenz.wuaze.com/?i=1#services">SERVICES</a><a href="https://wa.me/923475838210">CONTACT</a></div></nav>
+<header><small>--Welcome to FLUXENZ</small><h1>DESIGNING <b>IDEAS</b><br>BUILDING <b>BRANDS</b></h1><a class="btn" href="#chat">Ask our assistant</a></header>
+<section id="chat"><h2>Ask Fluxenz</h2><div id="log"></div>
+<div class="row" style="margin-bottom:10px"><button class="chip">Pricing</button><button class="chip">Our projects</button><button class="chip">Contact info</button></div>
+<div class="row"><input id="q" placeholder="Type your question" maxlength="500"><button id="send">Send →</button></div></section>
+<script>
+const h=[],$=id=>document.getElementById(id);let busy=false;
+function add(t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('log').append(d);$('log').scrollTop=1e9;return d}
+async function ask(t){if(!t||busy)return;busy=true;add(t,'u');$('q').value='';h.push({role:'user',content:t});const d=add('Typing…','');
+try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:h.slice(-6)})});
+d.textContent=(await r.json()).reply;h.push({role:'assistant',content:d.textContent})}catch{d.textContent='Connection problem. WhatsApp 03475838210.'}busy=false}
+$('send').onclick=()=>ask($('q').value.trim());$('q').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>ask(b.textContent));
+add('Assalam o Alaikum! Ask me about our services, prices or work.','');
+</script>

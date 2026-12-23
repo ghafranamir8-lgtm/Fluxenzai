@@ -1,0 +1,6 @@
+flask
+requests
+pypdf
+chromadb
+python-dotenv
+gunicorn
