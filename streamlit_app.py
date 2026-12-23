@@ -1,4 +1,4 @@
-import os, requests, chromadb, streamlit as st
+import requests, chromadb, streamlit as st
 import ingest
 
 st.set_page_config(page_title="Fluxenz Assistant", page_icon="static/logo.png")
@@ -21,14 +21,15 @@ def answer(history):
     found = col.query(query_texts=[q], n_results=4)["documents"][0]
     extra = col.get(where={"source": {"$in": ["pricing", "projects", "sales", "contact"]}})["documents"]
     system = SYSTEM + "\n\nContext:\n" + "\n\n".join(dict.fromkeys(found + extra))
+    key = st.secrets["GROQ_API_KEY"].strip()
     r = requests.post("https://api.groq.com/openai/v1/chat/completions",
-        headers={"Authorization": f"Bearer {st.secrets['GROQ_API_KEY']}"}, timeout=30,
+        headers={"Authorization": f"Bearer {key}"}, timeout=30,
         json={"model": "openai/gpt-oss-120b", "temperature": 0.4,
               "messages": [{"role": "system", "content": system}] + history[-12:]})
     r.raise_for_status()
     return r.json()["choices"][0]["message"]["content"]
 
-st.image("static/hero.jpg", use_container_width=True)
+st.image("static/hero.jpg", width="stretch")
 st.title("DESIGNING IDEAS, BUILDING BRANDS")
 st.markdown("[Website](https://fluxenz.wuaze.com) · [WhatsApp](https://wa.me/923475838210)")
 
@@ -44,6 +45,9 @@ if text := st.chat_input("Type your question", max_chars=500):
         try:
             reply = answer(msgs)
         except Exception as e:
-           res = getattr(e, "response", None)
-detail = f"{res.status_code}: {res.text[:300]}" if res is not None else type(e).__name__
-st.error(detail)
+            res = getattr(e, "response", None)
+            detail = f"{res.status_code}: {res.text[:300]}" if res is not None else type(e).__name__
+            st.error(detail)
+            reply = "Sorry, I'm busy right now. Please WhatsApp us on 03475838210."
+        st.write(reply)
+    msgs.append({"role": "assistant", "content": reply})
